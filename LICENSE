@@ -1,0 +1,133 @@
+EVERYTHING DISCORD BOT LICENSE (EDBL) v1.0
+Copyright (c) 2026 Ello858. All rights reserved.
+
+PREAMBLE
+
+This is a source-available license, not an open-source license. You may read,
+run, fork, modify and share this software for non-commercial purposes, provided
+you keep the owner's credit. Commercial use is not granted by this license: it
+requires a separate written agreement and payment of 7% of gross revenue to the
+owner. The software is provided without warranty.
+
+1. DEFINITIONS
+
+"Software" means the Everything Discord Bot source code, documentation,
+configuration, assets and any accompanying files, together with all forks,
+modifications and derivative works.
+
+"Owner" means Ello858, the creator and copyright holder of the Software.
+
+"You" means any person or entity exercising rights under this license.
+
+"Non-Commercial Use" means use that is not intended for or directed toward
+commercial advantage or monetary compensation.
+
+"Commercial Use" means any use intended for or directed toward commercial
+advantage or monetary compensation, including without limitation: selling the
+Software or access to it; paid hosting or a paid service that runs it; using it
+in a monetized Discord server, product or platform; bundling it with a paid
+product; or use by a for-profit entity in revenue-generating operations.
+
+"Gross Revenue" means all revenue received from Commercial Use of the Software
+or any derivative work, before taxes, fees, costs and other deductions.
+
+"Attribution" means the credit "Everything Discord Bot by Ello858", together
+with the copyright notice, this license and the NOTICE file.
+
+2. NON-COMMERCIAL GRANT
+
+Subject to your compliance with this license, the Owner grants you a worldwide,
+royalty-free, non-exclusive, non-transferable license to use, reproduce, study,
+modify, fork, publish and distribute the Software for Non-Commercial Use.
+
+Forks and derivative works must: (a) keep this license and the NOTICE file
+unchanged; (b) keep the Attribution; (c) state clearly that they are modified
+versions and link back to the original repository; and (d) not imply that the
+Owner endorses the fork.
+
+3. ATTRIBUTION AND CREDIT (MANDATORY)
+
+You must preserve the Owner's name and credit in the project. In particular you
+must not remove, obscure, alter, disable or circumvent:
+
+  (a) the copyright notice, this license, or the NOTICE file;
+  (b) the author metadata in package.json and documentation;
+  (c) the visible credit in the README, the bot's help or status output, and
+      the dashboard;
+  (d) the attribution comments in the source files; or
+  (e) any hidden or machine-readable ownership marker embedded in the project.
+
+Removing or hiding the Owner's attribution is a material breach of this license.
+Every fork and derivative work must display "Everything Discord Bot by Ello858"
+in a reasonably visible place for users of the software.
+
+4. COMMERCIAL USE AND 7% REVENUE SHARE
+
+No Commercial Use is permitted under this license. Commercial Use requires a
+separate written commercial license signed by the Owner. As a condition of any
+commercial license, and unless the Owner agrees otherwise in writing, the
+licensee must pay the Owner 7% of Gross Revenue derived from Commercial Use of
+the Software or any derivative work.
+
+The 7% share is calculated per calendar quarter, reported to the Owner within
+30 days after the end of each quarter, and paid within the same period. The
+licensee must keep accurate records sufficient to verify the calculation and
+make them available to the Owner on reasonable request. The Owner may agree to
+different commercial terms in writing; the 7% share is the default.
+
+Nothing in this license grants any commercial rights. Using the Software
+commercially without a signed commercial license is a breach of this license
+and an infringement of the Owner's copyright.
+
+5. CONTRIBUTIONS
+
+By submitting a pull request, patch, issue attachment or any other contribution
+to the project, you confirm that you have the right to submit it and grant the
+Owner a perpetual, irrevocable, worldwide, royalty-free right to use,
+reproduce, modify, distribute, sublicense and relicense your contribution as
+part of the Software. Contributions are accepted under this license. You retain
+copyright in your contribution, but project-level credit to the Owner must
+remain.
+
+6. TRADEMARKS
+
+This license does not grant permission to use the Owner's name, logo or project
+name as a trademark, except for factual, truthful attribution and nominative
+references such as "based on Everything Discord Bot by Ello858". You may not
+imply sponsorship or endorsement by the Owner.
+
+7. TERMINATION
+
+This license terminates automatically if you breach any term. On termination you
+must stop using and distributing the Software and destroy all copies in your
+possession or control. The Owner may reinstate the license in writing. Sections
+3, 4, 5, 6, 8 and 9 survive termination.
+
+8. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. THE OWNER DOES
+NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE OR UNINTERRUPTED. YOU USE THE
+SOFTWARE AT YOUR OWN RISK.
+
+9. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE OWNER SHALL NOT BE LIABLE FOR ANY
+INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR ANY LOSS
+OF DATA, PROFITS OR REVENUE, ARISING OUT OF OR RELATED TO THE SOFTWARE OR THIS
+LICENSE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. THE OWNER'S TOTAL
+LIABILITY SHALL NOT EXCEED THE AMOUNT YOU PAID THE OWNER FOR THE SOFTWARE.
+
+10. MISCELLANEOUS
+
+If any provision of this license is held unenforceable, the remaining provisions
+remain in full effect. This license is the entire agreement for Non-Commercial
+Use. It is governed by the laws applicable at the Owner's principal place of
+residence, without regard to conflict-of-law rules, and the courts there have
+exclusive jurisdiction.
+
+Commercial licensing, permissions and questions:
+https://github.com/Ello858
+
+SPDX-License-Identifier: LicenseRef-EDBL-1.0

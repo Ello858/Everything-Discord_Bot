@@ -1,0 +1,214 @@
+# Everything Discord Bot
+
+**Made by [Ello858](https://github.com/Ello858).** Source-available — credit required, commercial use licensed at 7% of gross revenue. See [License](#license).
+
+An all-in-one Discord bot for servers that want serious moderation **and** fun community features, with every single feature independently switchable per server.
+
+> **Honest status:** this is a complete, working prototype. It type-checks, builds, and its logic is covered by tests. It has not been run against a live Discord server or a live Gemini key in this environment, and music playback needs `yt-dlp` and `ffmpeg` installed on the host (see [Setup](docs/SETUP.md)).
+
+---
+
+## From music bot to everything bot
+
+This project started life as **[Discord Music Bot](https://github.com/Ello858/Discord-Music-Bot)** — a rebuild of an open-source bot that no longer worked, wired around FFmpeg, Lavalink and MongoDB so playback was reliable and liked tracks had somewhere to live. It did one job, and did it well: play music in Discord.
+
+Everything Discord Bot is that same bot, scaled up. Instead of bolting features onto a Lavalink/MongoDB stack, the whole project was rebuilt as one Node.js/TypeScript service — and the music bot grew into a bot that runs the rest of the server too.
+
+| Then — Discord Music Bot | Now — Everything Discord Bot |
+| --- | --- |
+| Music playback through a Lavalink server | Native playback: **yt-dlp + FFmpeg** stream straight into Discord voice, with no extra server to host |
+| MongoDB for liked tracks | **SQLite** in one file — per-server settings, warnings, moderation cases, counter events, chat memory and music preferences, with automatic migrations |
+| Music commands only | **24 slash commands** across moderation, filters, counters, AI chat and music |
+| Configured by editing files | An interactive **`/settings`** panel per server, plus a **web dashboard** for setup, bot identity, live logs and start/stop controls |
+| pnpm monorepo | A single strict TypeScript app with a production build, tests and full documentation |
+
+The music core carried over intact — FFmpeg audio, Discord voice, queues and playback controls — and everything else was built around it.
+
+## What it does today
+
+Every feature below is independently switchable per server, so a community can use the parts it wants and ignore the rest:
+
+- **Traditional moderation** — warnings, timeouts, kicks, bans, purges, slowmode, channel locks, anti-spam and anti-raid.
+- **AI moderation** — Gemini reads context to catch what word lists miss, with hard safety rails.
+- **Custom word filters** — your own words and phrases, each matched as a whole word, phrase or substring.
+- **A swear counter + leaderboards** — every kind of language has its own switch, counts are deduplicated, and counting never punishes anyone.
+- **A Gemini chatbot** — mentions or `/ai ask`, with per-channel memory, rate limits and prompt-injection protection.
+- **Real music playback** — yt-dlp + ffmpeg into Discord voice, with queue controls and AI-assisted discovery that prefers original releases.
+- **A web dashboard** — starting the bot opens a local control room where you paste your credentials, set the bot's name/status/activity, start and stop it, and watch live logs.
+
+Discord-side features are configured from the `/settings` panel and stored in SQLite. The dashboard handles first-time setup and monitoring.
+
+---
+
+## Independence guarantees
+
+These are design rules, enforced by separate services and confirmed by tests:
+
+| Rule | How it works |
+| --- | --- |
+| AI moderation does not depend on AI chat | Separate services, separate toggles, separate rate limits. |
+| Swear counting does not depend on moderation | `CounterService` only needs the counter toggles, the matcher and the database. |
+| Music does not depend on Gemini | Keyword intent parsing and provider search work with no AI key. |
+| Detection ≠ punishment | A category can log or count without deleting, warning or timing out. |
+| Counting ≠ punishment | Counter actions never call the moderation executor. |
+| Allowing profanity ≠ allowing racism | Every moderation category **and** every counter category has its own switch. |
+| AI failure does not disable the word filter | Sensitive word matches fall back to the administrator's configured action. |
+| No uncertain AI bans | AI bans/kicks require ≥ 90 % confidence **and** review flags off; otherwise they become a logged review case. |
+
+---
+
+## Quick start
+
+```bash
+# Requirements: Node.js 20.11+ (22 LTS recommended)
+# For music: ffmpeg + yt-dlp installed on the host
+npm install
+npm run dev
+```
+
+The dashboard opens at <http://localhost:3000>. Paste your **bot token** and **application ID**, optionally a Gemini key, then press **Save & connect**. The bot connects, creates the database and registers slash commands if you ticked that option.
+
+Then in your server: **`/setup`** → **`/settings`**.
+
+Prefer a file? Copy `.env.example` to `.env`, fill it in, and run `npm start` — the dashboard still opens and will show the saved state.
+
+Full walkthrough: [docs/SETUP.md](docs/SETUP.md) · [dashboard guide](docs/DASHBOARD.md).
+
+---
+
+## Commands
+
+| Command | What it does | Who |
+| --- | --- | --- |
+| `/settings` | Interactive panel for every feature, channel, role and number | Administrators |
+| `/setup` | Check bot permissions, Gemini and music tools; mark setup complete | Administrators |
+| `/status` | Bot health, uptime, service availability and this server's switches | Everyone |
+| `/help` | Every command, permission and current feature status | Everyone |
+| `/word add / remove / list / allow / unallow / mode` | Manage custom words and the allowlist | Administrators |
+| `/warn / timeout / kick / ban / unban` | Manual moderation with cases and warnings | Moderators |
+| `/purge / slowmode / lock / unlock` | Channel and message cleanup | Moderators |
+| `/warnings / cases` | Warning and case history | Moderators |
+| `/swearstats` | Per-member counted statistics | Everyone (public switch) |
+| `/leaderboard` | Top members or words | Everyone (public switch) |
+| `/serverstats` / `/swearterms` | Server-wide statistics | Everyone (public switch) |
+| `/counter info / reset` | Counter configuration and data reset | Administrators |
+| `/ai ask / forget / status` | Chat with the assistant, clear memory, inspect config | Everyone / moderators |
+| `/play` | Queue a search, link or vague request | Everyone (DJ-aware) |
+| `/music pause / resume / skip / stop / queue / nowplaying / volume / loop / shuffle / seek / remove / leave / autoplay` | Playback controls | Everyone (DJ-aware) |
+
+Full details and permissions: [docs/COMMANDS.md](docs/COMMANDS.md).
+
+---
+
+## Configuration
+
+`/settings` opens a per-server panel with these sections:
+
+| Section | Controls |
+| --- | --- |
+| General | Timezone, embed colour, staff roles, welcome message and channel, welcome DMs |
+| AI moderation | On/off, strictness, confidence threshold, call rate limit, per-category rules, exemptions, review bans/kicks, AI log channel |
+| Moderation categories | 21 categories, each with its own switch, action (`ignore` → `ban`) and confidence threshold |
+| Traditional moderation | DM punished users, require reasons, warning expiry, anti-spam (limit/window/action), anti-raid (joins/action) |
+| Words | Detection switch, default action, plus `/word` management |
+| Counter | Master switch, per-user/server/public stats, quote handling, each language category, retention, reset schedule, milestones, exemptions |
+| Leaderboards | Leaderboards on/off, public/private, milestone announcements |
+| Chat | Chat on/off, mentions, channel allowlist, personality, extra instructions, memory, rate limit, output size |
+| Music | Playback, autoplay, smart queue, original preference, explicit filter, volume, queue limits, DJ roles |
+| AI music discovery | Toggle only; keyword search always remains available |
+| Logging | Master switch, default channel, per-category switch and channel |
+| Permissions | Staff roles and settings-manager roles |
+| Privacy | Store AI chat history, purge window |
+| Data | Reset counter, clear warnings, delete custom words, purge one member's data, reset all settings — each with confirmation |
+
+Every input is validated (timezone names, hex colours, numeric ranges, milestone lists) before it is saved.
+
+---
+
+## Data and privacy
+
+- SQLite in WAL mode, one settings document per server, automatic migrations on startup (`src/db/migrations.ts`).
+- **Counter events store no message content** — only the matched term key, a safe public label, category and timestamps. Duplicate delivery and edits are handled with a unique `(message_id, user_id, term_key, occurrence)` index.
+- **Sensitive words use neutral labels** in stats and leaderboards; raw slurs are never echoed publicly.
+- AI chat history is optional, per server, and purged hourly once older than the configured window.
+- A member's stored data can be purged from **Settings → Data**.
+
+---
+
+## Project structure
+
+```
+src/
+  index.ts                 starts the dashboard, then connects the bot
+  bot/runtime.ts           owns the Discord client, database and services
+  dashboard/               setup page, live logs, status API, browser opener
+  config/env.ts            validated, reloadable environment
+  config/store.ts          safe .env writer used by the dashboard
+  core/                    command interface, context, logger, rate limiter
+  domain/                  settings schema, lexicon, matcher, time, music intent/ranking
+  db/                      SQLite connection, migrations, repositories
+  services/
+    moderation/            traditional pipeline, AI classifier, safe action executor
+    counter/               counting, milestones, retention, scheduled resets
+    ai/                    Gemini REST client and chat service
+    music/                 yt-dlp provider, AI intent, per-guild playback manager
+  ui/                      embeds, statistics, settings panel, help
+  handlers/                settings panel + music button interactions
+  commands/                every slash command, grouped by category
+  events/                  message, interaction, member and voice listeners
+  scripts/                 register commands, run migrations
+tests/                     logic, safety and payload validation tests
+docs/                      setup, deployment, commands, testing, troubleshooting
+```
+
+---
+
+## Verification
+
+```bash
+npm run typecheck    # strict TypeScript
+npm test             # 65 tests
+npm run build        # production build
+```
+
+What the tests cover: occurrence counting and deduplication, repeated words, quoted/code/URL stripping, allowlists, word modes, category independence, AI/counter/music independence, original-vs-remix ranking, explicit and duration filtering, timezone-aware periods, prompt-injection-safe reply sanitising, permission checks, Discord component/command payload limits, the dashboard's auth and read-only rules, secret redaction, and `.env` writing.
+
+A manual checklist (counters, toggles, persistence, permissions, counter accuracy) is in [docs/TESTING.md](docs/TESTING.md).
+
+---
+
+## Limitations you should know
+
+- **Music requires host tools.** `yt-dlp` and `ffmpeg` must be installed and on `PATH` (or configured via `YTDLP_PATH`/`FFMPEG_PATH`). The bot streams audio from the source; it does not bypass DRM, and you are responsible for complying with the source's terms of service.
+- **Gemini is optional.** Without `GEMINI_API_KEY`, AI moderation, AI chat and AI music discovery switch themselves off. Traditional moderation, counting, custom words and music playback keep working.
+- **The dashboard is local by default.** It binds to 127.0.0.1 and refuses to expose credential editing on a public interface without `DASHBOARD_PASSWORD`.
+- **Single process.** SQLite and in-memory queue state are designed for one bot process per database file.
+- **Not live-tested.** No Discord token or Gemini key was available while building this, so runtime behaviour against Discord's API is unverified. The logic, payloads and build are tested.
+
+---
+
+## Documentation
+
+- [Setup and invite](docs/SETUP.md)
+- [Web dashboard](docs/DASHBOARD.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Commands and permissions](docs/COMMANDS.md)
+- [Manual test plan](docs/TESTING.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+---
+
+## License
+
+Source-available under the **[Everything Discord Bot License (EDBL) v1.0](LICENSE)** — this is **not** an OSI open-source license.
+
+- **Free for non-commercial use.** Fork it, modify it, self-host it, learn from it.
+- **Credit is mandatory.** The credit “Everything Discord Bot by Ello858” must stay in the README, the source files, the bot's help output and the dashboard. Removing it is a license breach.
+- **Commercial use needs permission.** Selling it, hosting it as a paid service or using it in a monetized product requires a written commercial license from Ello858 and **7% of the gross revenue** derived from that use.
+- **Contributions are welcome.** Pull requests are accepted under the same license.
+
+The binding terms are in [LICENSE](LICENSE) and [NOTICE](NOTICE). For commercial licensing, contact Ello858 on GitHub.
+
+## Repository
+
+[**Ello858/Discord-Music-Bot**](https://github.com/Ello858/Discord-Music-Bot) — the home of both the original music bot and Everything Discord Bot. If you find it useful, consider giving the repository a ⭐.
