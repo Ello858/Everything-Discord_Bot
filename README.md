@@ -10,7 +10,7 @@ An all-in-one Discord bot for servers that want serious moderation **and** fun c
 
 ## From music bot to everything bot
 
-This project started life as **[Discord Music Bot](https://github.com/Ello858/Discord-Music-Bot)** — a rebuild of an open-source bot that no longer worked, wired around FFmpeg, Lavalink and MongoDB so playback was reliable and liked tracks had somewhere to live. It did one job, and did it well: play music in Discord.
+This project started life as **[Discord Music Bot](https://github.com/Ello858/Everything-Discord_Bot/tree/Legacy-Bot-Code)** — a rebuild of an open-source bot that no longer worked, wired around FFmpeg, Lavalink and MongoDB so playback was reliable and liked tracks had somewhere to live. It did one job, and did it well: play music in Discord.
 
 Everything Discord Bot is that same bot, scaled up. Instead of bolting features onto a Lavalink/MongoDB stack, the whole project was rebuilt as one Node.js/TypeScript service — and the music bot grew into a bot that runs the rest of the server too.
 
@@ -211,4 +211,4 @@ The binding terms are in [LICENSE](LICENSE) and [NOTICE](NOTICE). For commercial
 
 ## Repository
 
-[**Ello858/Discord-Music-Bot**](https://github.com/Ello858/Discord-Music-Bot) — the home of both the original music bot and Everything Discord Bot. If you find it useful, consider giving the repository a ⭐.
+[**Ello858/Everything-Discord_Bot**](https://github.com/Ello858/Everything-Discord_Bot) — the home of both the original music bot and Everything Discord Bot. If you find it useful, consider giving the repository a ⭐.

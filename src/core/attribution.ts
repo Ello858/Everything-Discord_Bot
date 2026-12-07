@@ -16,7 +16,7 @@ export const LICENSE_NAME = 'Everything Discord Bot License (EDBL) v1.0';
 export const ATTRIBUTION = `${PROJECT} by ${OWNER}`;
 export const ATTRIBUTION_FOOTER = `${ATTRIBUTION} · ${LICENSE_NAME}`;
 export const COMMERCIAL_ROYALTY = '7% of gross revenue';
-export const REPOSITORY = 'https://github.com/Ello858/Discord-Music-Bot';
+export const REPOSITORY = 'https://github.com/Ello858/Everything-Discord_Bot';
 
 /** Machine-readable marker embedded in the dashboard and source tree. */
 export const OWNERSHIP_MARKER = 'EDB-OWNER-ELLO858-2026';

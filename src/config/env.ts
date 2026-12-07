@@ -27,7 +27,8 @@ const envSchema = z.object({
   LOG_LEVEL: z.string().default('info'),
   LOG_PRETTY: bool(false),
   PORT: z.coerce.number().int().min(0).max(65535).default(3000),
-  AUTO_REGISTER_COMMANDS: bool(false),
+  // On by default so a fresh install gets /setup and /settings immediately.
+  AUTO_REGISTER_COMMANDS: bool(true),
 
   // Web dashboard
   DASHBOARD_HOST: z.string().default('127.0.0.1'),

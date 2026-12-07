@@ -113,7 +113,7 @@ export class MusicManager {
         history: [],
         loop: 'off',
         volume: 70,
-        autoplay: false,
+        autoplay: this.deps.settings.get(guildId).music.autoplay,
         startedAt: 0,
         resource: null,
         handle: null,
@@ -146,14 +146,19 @@ export class MusicManager {
       await this.playCurrent(state, 0);
       return;
     }
-    if (state.loop === 'queue' && state.current) {
-      state.queue.push(state.current);
+    const finished = state.current;
+    if (state.loop === 'queue' && finished) {
+      state.queue.push(finished);
+    }
+    if (finished) {
+      state.history.push(finished);
+      if (state.history.length > 50) state.history.shift();
     }
     state.current = null;
-    await this.startNext(state);
+    await this.startNext(state, finished);
   }
 
-  private async startNext(state: GuildState): Promise<void> {
+  private async startNext(state: GuildState, seed: QueuedTrack | null = null): Promise<void> {
     if (state.advancing) return;
     state.advancing = true;
     try {
@@ -163,7 +168,7 @@ export class MusicManager {
       }
       let next = state.queue.shift();
       if (!next) {
-        next = await this.autoplayNext(state);
+        next = await this.autoplayNext(state, seed);
       }
       if (!next) {
         state.current = null;
@@ -305,7 +310,6 @@ export class MusicManager {
     if (!settings.music.enabled) throw new MusicError('Music playback is disabled on this server.');
     const state = this.state(input.guild.id);
     state.volume = state.volume || settings.music.defaultVolume;
-    state.autoplay = settings.music.autoplay;
 
     const query = input.query.trim().slice(0, 500);
     if (!query) throw new MusicError('Give me something to play.');
@@ -387,10 +391,9 @@ export class MusicManager {
     return buildSearchQuery(intent);
   }
 
-  private async autoplayNext(state: GuildState): Promise<QueuedTrack | undefined> {
+  private async autoplayNext(state: GuildState, seed: QueuedTrack | null): Promise<QueuedTrack | undefined> {
+    if (!state.autoplay || !seed) return undefined;
     const settings = this.deps.settings.get(state.guildId);
-    if (!settings.music.autoplay || !state.current) return undefined;
-    const seed = state.current;
     const queries = await this.deps.ai.recommendations(seed, 3);
     for (const query of queries) {
       try {

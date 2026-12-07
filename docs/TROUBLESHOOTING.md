@@ -10,7 +10,7 @@
 
 ## Slash commands do not appear
 
-- Run `npm run register`.
+- Commands register automatically on startup (`AUTO_REGISTER_COMMANDS=true`, the default). To do it manually, run `npm run register`.
 - With `DISCORD_GUILD_ID` set, commands appear instantly in that server; without it, global commands can take up to an hour.
 - Check the bot was invited with the `applications.commands` scope (use the invite URL in [SETUP.md](SETUP.md)).
 - Discord caches commands: fully restart your Discord client.
