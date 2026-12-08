@@ -317,8 +317,9 @@ async function route(request: IncomingMessage, response: ServerResponse, deps: D
     return;
   }
 
+  // Allowed in read-only mode: it diagnoses the bot and writes a report, it
+  // does not change configuration or bot state. Cloud deployments rely on it.
   if (path === '/api/self-test' && method === 'POST') {
-    if (deps.readonly) throw new HttpError(403, 'This dashboard is read-only.');
     const report = await deps.runSelfTest();
     sendJson(response, 200, {
       ok: report.ok,

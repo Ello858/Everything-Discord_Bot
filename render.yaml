@@ -1,0 +1,34 @@
+# Render blueprint for Everything Discord Bot.
+# Dashboard -> New -> Blueprint -> pick this repository.
+#
+# A persistent disk is required: SQLite lives in /app/data. Render's free
+# plan does not offer disks, so use a paid instance type for real use.
+services:
+  - type: web
+    name: everything-discord-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /status
+    autoDeploy: true
+    envVars:
+      - key: DASHBOARD_HOST
+        value: 0.0.0.0
+      - key: DASHBOARD_OPEN
+        value: "false"
+      - key: DASHBOARD_READONLY
+        value: "true"
+      - key: DASHBOARD_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        value: /app/data/everything-discord-bot.db
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+    disk:
+      name: ebot-data
+      mountPath: /app/data
+      sizeGB: 1

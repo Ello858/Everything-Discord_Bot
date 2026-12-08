@@ -1,0 +1,29 @@
+# Everything Discord Bot — run it in the cloud
+#
+#   cp .env.example .env      # fill in DISCORD_TOKEN and DISCORD_CLIENT_ID
+#   docker compose up -d --build
+#   docker compose logs -f
+#
+# The dashboard is then on http://localhost:3000 and the database lives in the
+# ebot-data volume, so it survives `docker compose down`.
+
+services:
+  ebot:
+    build: .
+    image: everything-discord-bot:0.0.0
+    container_name: ebot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DASHBOARD_HOST: 0.0.0.0
+      DASHBOARD_OPEN: "false"
+      DATABASE_URL: /app/data/everything-discord-bot.db
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ebot-data:/app/data
+
+volumes:
+  ebot-data:
