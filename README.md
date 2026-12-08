@@ -91,21 +91,6 @@ Full walkthrough: [docs/SETUP.md](docs/SETUP.md) · [dashboard guide](docs/DASHB
 
 ---
 
-## Deploy in the cloud
-
-A `Dockerfile` (with `ffmpeg` and `yt-dlp` inside), `docker-compose.yml`, `Procfile`, `railway.json` and `render.yaml` are included, so this can be hosted instead of run on your PC.
-
-| Platform | Works? |
-| --- | --- |
-| Railway, Render, Fly.io, Docker on a VPS, any Procfile host | ✅ Deploy the Dockerfile, mount a volume at `/app/data`, set the env vars |
-| Vercel, Netlify, Cloudflare Workers | ❌ Cannot host a Discord bot — serverless has no long-lived gateway connection, no persistent disk, no `ffmpeg`/`yt-dlp` |
-
-Set `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DATABASE_URL=/app/data/everything-discord-bot.db`, `DASHBOARD_HOST=0.0.0.0`, `DASHBOARD_PASSWORD`, `DASHBOARD_OPEN=false` and `DASHBOARD_READONLY=true` as environment variables in the platform, then press **Test bot** on the deployed dashboard to verify it.
-
-Step-by-step per platform: **[docs/CLOUD.md](docs/CLOUD.md)**. Release notes: **[CHANGELOG.md](CHANGELOG.md)** (current release **v0.0.0**).
-
----
-
 ## Commands
 
 | Command | What it does | Who |
@@ -225,8 +210,6 @@ A manual checklist (counters, toggles, persistence, permissions, counter accurac
 - [Web dashboard](docs/DASHBOARD.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Commands and permissions](docs/COMMANDS.md)
-- [Cloud deployment](docs/CLOUD.md)
-- [Changelog](CHANGELOG.md)
 - [Manual test plan](docs/TESTING.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 

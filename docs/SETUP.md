@@ -58,8 +58,6 @@ npm install
 
 If `better-sqlite3` fails to build, install the build tools above and run `npm install` again.
 
-Hosting it on a server instead of your own machine (Railway, Render, Fly.io, Docker)? See [CLOUD.md](CLOUD.md) — the included `Dockerfile` already contains `ffmpeg` and `yt-dlp`.
-
 ## 5. Start the dashboard and connect
 
 ```bash
