@@ -7,6 +7,7 @@ import type { Env } from '../config/env.js';
 import { childLogger } from '../core/logger.js';
 import { logBuffer } from '../core/log-buffer.js';
 import type { BotSnapshot, ToolStatus } from '../bot/runtime.js';
+import type { SelfTestReport } from '../services/self-test.service.js';
 import { DASHBOARD_HTML } from './page.js';
 
 const log = childLogger('dashboard');
@@ -21,6 +22,7 @@ export interface DashboardDeps {
   startBot(): Promise<void>;
   stopBot(): Promise<void>;
   restartBot(): Promise<void>;
+  runSelfTest(): Promise<SelfTestReport>;
   saveConfig(patch: ConfigPatch): Promise<void>;
 }
 
@@ -312,6 +314,21 @@ async function route(request: IncomingMessage, response: ServerResponse, deps: D
     }
     log.info({ changed: Object.keys(patch).filter((key) => patch[key as keyof ConfigPatch] !== undefined) }, 'Configuration saved');
     sendJson(response, 200, { ok: true });
+    return;
+  }
+
+  if (path === '/api/self-test' && method === 'POST') {
+    if (deps.readonly) throw new HttpError(403, 'This dashboard is read-only.');
+    const report = await deps.runSelfTest();
+    sendJson(response, 200, {
+      ok: report.ok,
+      file: report.file,
+      errors: report.errors.length,
+      checks: report.checks.length,
+      message: report.ok
+        ? `Every check passed (${report.checks.length} checks). Report saved to ${report.file}`
+        : `${report.errors.length} problem(s) found. Report saved to ${report.file}`,
+    });
     return;
   }
 

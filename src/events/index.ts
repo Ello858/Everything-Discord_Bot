@@ -193,6 +193,16 @@ async function onInteraction(interaction: Interaction, ctx: AppContext | null): 
       await handleSettingsInteraction(interaction, ctx);
     }
   } catch (error) {
+    // 10062 = the interaction token expired before we answered. Discord gives a
+    // three-second window, so this means slow work ran before acknowledging.
+    const code = (error as { code?: number } | null)?.code;
+    if (code === 10062) {
+      log.warn(
+        { interaction: interaction.id, type: interaction.type, command: interaction.isChatInputCommand() ? interaction.commandName : undefined },
+        'Interaction expired before it was answered (took longer than 3 seconds)',
+      );
+      return;
+    }
     log.error({ err: error, interaction: interaction.id, type: interaction.type }, 'Interaction handling failed');
     try {
       if (interaction.isRepliable()) {

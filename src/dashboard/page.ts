@@ -239,6 +239,7 @@ export const DASHBOARD_HTML = String.raw`<!doctype html>
     </div>
     <div class="top-right">
       <span class="pill off" id="pill"><i></i><span id="pillText">Starting…</span></span>
+      <button class="btn ghost" id="btnTest" data-action="test">Test bot</button>
       <button class="btn ghost" id="btnRestart" data-action="restart">Restart bot</button>
       <button class="btn ghost danger" id="btnStop" data-action="stop">Stop</button>
     </div>
@@ -326,7 +327,7 @@ export const DASHBOARD_HTML = String.raw`<!doctype html>
             </div>
             <div class="field">
               <label for="geminiModel">Model</label>
-              <input id="geminiModel" name="geminiModel" type="text" placeholder="gemini-2.5-flash" spellcheck="false">
+              <input id="geminiModel" name="geminiModel" type="text" placeholder="gemini-3.5-flash-lite" spellcheck="false">
             </div>
           </fieldset>
 
@@ -652,6 +653,20 @@ export const DASHBOARD_HTML = String.raw`<!doctype html>
       var name = button.getAttribute("data-action");
       if (name === "start" && !state.hasToken) {
         toast("Add your bot token first.", "err");
+        return;
+      }
+      if (name === "test") {
+        button.disabled = true;
+        toast("Testing every command…", "");
+        try {
+          var result = await post("/api/self-test");
+          toast(result.message || "Test finished.", result.ok ? "ok" : "err");
+          await refresh();
+        } catch (error) {
+          toast(error.message, "err");
+        } finally {
+          button.disabled = false;
+        }
         return;
       }
       try {

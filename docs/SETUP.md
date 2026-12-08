@@ -42,7 +42,7 @@ Notes:
 
 Requirements:
 
-- **Node.js 20.11+** (22 LTS recommended). Check with `node -v`.
+- **Node.js 22.12+** (Node 24 recommended). Check with `node -v`. `@discordjs/voice` 0.19 requires 22.12 or newer for Discord's mandatory end-to-end encrypted voice.
 - **Build tools** for the SQLite native module:
   - Debian/Ubuntu: `sudo apt install -y build-essential python3`
   - macOS: `xcode-select --install`
@@ -50,7 +50,7 @@ Requirements:
 - **Music only:** `ffmpeg` and `yt-dlp` on `PATH`.
   - Debian/Ubuntu: `sudo apt install -y ffmpeg python3-pip && sudo pip3 install -U yt-dlp`
   - macOS: `brew install ffmpeg yt-dlp`
-  - Windows: `winget install ffmpeg yt-dlp`
+  - Windows: `winget install Gyan.FFmpeg --source winget` then `winget install yt-dlp.yt-dlp --source winget`
 
 ```bash
 npm install
@@ -102,7 +102,7 @@ cp .env.example .env
 | `BOT_NAME` | no | Bot username to apply on connect (2–32 letters, numbers, dots or underscores). |
 | `BOT_STATUS` / `BOT_ACTIVITY_TYPE` / `BOT_ACTIVITY_TEXT` | no | Online status and activity shown in Discord. |
 | `GEMINI_API_KEY` | no | Enables AI moderation, chat and music discovery. |
-| `GEMINI_MODEL` | no | Defaults to `gemini-2.5-flash`. |
+| `GEMINI_MODEL` | no | Defaults to `gemini-3.5-flash-lite`. Retired models (`gemini-2.5-flash`, `gemini-2.5-pro`) are swapped for their replacements automatically. |
 | `DATABASE_URL` | no | SQLite path, default `./data/everything-discord-bot.db`. |
 | `PORT` | no | Dashboard and health port, default `3000`. |
 | `DASHBOARD_HOST` | no | `127.0.0.1` by default. Public hosts require a password. |

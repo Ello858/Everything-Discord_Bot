@@ -28,7 +28,7 @@ You can also open the dashboard before the bot is configured — it shows a **Se
 | Application (client) ID | yes | General Information page. |
 | Test server ID | no | Makes slash commands appear instantly in that server. Leave blank for global commands. |
 | Gemini API key | no | Enables AI moderation, chat and music discovery. Everything else works without it. |
-| Gemini model | no | Defaults to `gemini-2.5-flash`. |
+| Gemini model | no | Defaults to `gemini-3.5-flash-lite`. A retired model name is switched to its replacement automatically. |
 | Database file | advanced | SQLite path, default `./data/everything-discord-bot.db`. |
 | yt-dlp / ffmpeg paths | advanced | Only needed when the binaries are not on `PATH`. |
 | Register commands on start | advanced | Runs slash-command registration every time the bot starts. |
@@ -50,6 +50,7 @@ Buttons:
 
 - **Save & connect** — writes `.env`, reconnects the bot and registers commands if that option is on.
 - **Start bot** — connects using the saved configuration.
+- **Test bot** — dry-runs every slash command and writes the results, including every error, to `self-test-report.txt` in the bot folder. Commands run with a member that has no permissions or voice channel, so nothing is changed in Discord; music controls are skipped while the bot is playing.
 - **Stop / Restart bot** — top-right controls for the current session.
 
 ### Live logs

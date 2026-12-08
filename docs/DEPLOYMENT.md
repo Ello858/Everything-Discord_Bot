@@ -4,7 +4,7 @@ Everything Discord Bot is one Node.js process plus a SQLite file. A small VPS (1
 
 ## Before you start
 
-- Node.js 20.11+ (22 LTS recommended)
+- Node.js 22.12+ (Node 24 recommended)
 - `ffmpeg` and `yt-dlp` for music
 - A bot token and application ID
 - A folder that persists, e.g. `/opt/everything-discord-bot`

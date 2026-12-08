@@ -11,3 +11,4 @@ data/
 .DS_Store
 coverage/
 tmp/
+self-test-report.txt

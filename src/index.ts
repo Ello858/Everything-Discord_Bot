@@ -44,6 +44,7 @@ const dashboard = createDashboardServer({
   startBot: () => runtime.start(config),
   stopBot: () => runtime.stop(),
   restartBot: () => runtime.restart(config),
+  runSelfTest: () => runtime.selfTest(),
   saveConfig,
 });
 

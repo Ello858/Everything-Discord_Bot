@@ -48,6 +48,17 @@ function makeDeps(config: Env, options: { readonly?: boolean; tools?: ToolStatus
     restartBot: async () => {
       calls.restart += 1;
     },
+    runSelfTest: async () => ({
+      ok: true,
+      startedAt: '',
+      finishedAt: '',
+      durationMs: 0,
+      bot: 'test',
+      guild: null,
+      file: 'self-test-report.txt',
+      checks: [],
+      errors: [],
+    }),
     saveConfig: async (patch) => {
       saved.push(patch);
     },

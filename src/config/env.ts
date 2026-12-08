@@ -22,7 +22,7 @@ const envSchema = z.object({
   BOT_ACTIVITY_TEXT: z.string().default('/help · /settings'),
 
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   DATABASE_URL: z.string().default('./data/everything-discord-bot.db'),
   LOG_LEVEL: z.string().default('info'),
   LOG_PRETTY: bool(false),

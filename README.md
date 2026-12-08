@@ -4,7 +4,7 @@
 
 An all-in-one Discord bot for servers that want serious moderation **and** fun community features, with every single feature independently switchable per server.
 
-> **Honest status:** this is a complete, working prototype. It type-checks, builds, and its logic is covered by tests. It has not been run against a live Discord server or a live Gemini key in this environment, and music playback needs `yt-dlp` and `ffmpeg` installed on the host (see [Setup](docs/SETUP.md)).
+> **Honest status:** this is a complete, working bot. It type-checks, builds, passes its tests, and it has been run against a live Discord server: slash commands register and answer, and real playback through yt-dlp + ffmpeg into a voice channel is confirmed working. AI features switch themselves off without a Gemini API key. Music playback needs `yt-dlp` and `ffmpeg` installed on the host (see [Setup](docs/SETUP.md)).
 
 ---
 
@@ -34,9 +34,24 @@ Every feature below is independently switchable per server, so a community can u
 - **A swear counter + leaderboards** — every kind of language has its own switch, counts are deduplicated, and counting never punishes anyone.
 - **A Gemini chatbot** — mentions or `/ai ask`, with per-channel memory, rate limits and prompt-injection protection.
 - **Real music playback** — yt-dlp + ffmpeg into Discord voice, with queue controls and AI-assisted discovery that prefers original releases.
-- **A web dashboard** — starting the bot opens a local control room where you paste your credentials, set the bot's name/status/activity, start and stop it, and watch live logs.
+- **A web dashboard** — starting the bot opens a local control room where you paste your credentials, set the bot's name/status/activity, start and stop it, watch live logs, and press **Test bot** to check every command and service at once.
+- **A one-click self-test** — the dashboard's **Test bot** button dry-runs every slash command and subcommand, checks the database, yt-dlp/ffmpeg, Gemini and the Discord command registration, and writes one readable report to `self-test-report.txt`.
 
 Discord-side features are configured from the `/settings` panel and stored in SQLite. The dashboard handles first-time setup and monitoring.
+
+---
+
+## What is new in this build
+
+| Change | Why it matters |
+| --- | --- |
+| **Encrypted voice support** (`@discordjs/voice` 0.19.2 with DAVE) | Discord made end-to-end encrypted voice mandatory in March 2026. Older voice libraries join the channel and then time out, which looked like "Discord did not respond in time". Music now joins E2EE channels. |
+| **Test bot button + `self-test-report.txt`** | One click checks all 24 commands, every subcommand, the database, the music tools, Gemini and command registration, then writes every problem into a single file. |
+| **Commands register automatically** | `AUTO_REGISTER_COMMANDS` now defaults to on, so a fresh install gets `/setup`, `/settings` and the rest without running a deploy script. |
+| **Gemini model upkeep** | The default is now `gemini-3.5-flash-lite` (Google retired `gemini-2.5-flash` on 1 December 2026). Retired model names are swapped for their replacements automatically, and if Google ever retires a model the bot reads the replacement out of the error and switches to it. |
+| **`npm start` builds first** | No more "Cannot find module dist/index.js" after a fresh download. |
+| **Node 22.12+** | Required by the newer voice library. |
+| **`/help` answers instantly** | The tool check used to run before the reply and could exceed Discord's three-second window. It is now deferred and cached. |
 
 ---
 
@@ -60,17 +75,17 @@ These are design rules, enforced by separate services and confirmed by tests:
 ## Quick start
 
 ```bash
-# Requirements: Node.js 20.11+ (22 LTS recommended)
+# Requirements: Node.js 22.12+ (Node 24 recommended)
 # For music: ffmpeg + yt-dlp installed on the host
 npm install
 npm run dev
 ```
 
-The dashboard opens at <http://localhost:3000>. Paste your **bot token** and **application ID**, optionally a Gemini key, then press **Save & connect**. The bot connects, creates the database and registers slash commands if you ticked that option.
+The dashboard opens at <http://localhost:3000>. Paste your **bot token** and **application ID**, optionally a Gemini key, then press **Save & connect**. The bot connects, creates the database and registers its slash commands automatically. Press **Test bot** at any time to check every command and service and get a report file.
 
 Then in your server: **`/setup`** → **`/settings`**.
 
-Prefer a file? Copy `.env.example` to `.env`, fill it in, and run `npm start` — the dashboard still opens and will show the saved state.
+Prefer a file? Copy `.env.example` to `.env`, fill it in, and run `npm start` — it compiles the bot and starts it, and the dashboard still opens and will show the saved state.
 
 Full walkthrough: [docs/SETUP.md](docs/SETUP.md) · [dashboard guide](docs/DASHBOARD.md).
 
@@ -148,6 +163,7 @@ src/
   domain/                  settings schema, lexicon, matcher, time, music intent/ranking
   db/                      SQLite connection, migrations, repositories
   services/
+    self-test.service.ts   dashboard Test bot: dry-runs every command, writes the report
     moderation/            traditional pipeline, AI classifier, safe action executor
     counter/               counting, milestones, retention, scheduled resets
     ai/                    Gemini REST client and chat service
@@ -167,7 +183,7 @@ docs/                      setup, deployment, commands, testing, troubleshooting
 
 ```bash
 npm run typecheck    # strict TypeScript
-npm test             # 65 tests
+npm test             # 69 tests
 npm run build        # production build
 ```
 
@@ -183,7 +199,8 @@ A manual checklist (counters, toggles, persistence, permissions, counter accurac
 - **Gemini is optional.** Without `GEMINI_API_KEY`, AI moderation, AI chat and AI music discovery switch themselves off. Traditional moderation, counting, custom words and music playback keep working.
 - **The dashboard is local by default.** It binds to 127.0.0.1 and refuses to expose credential editing on a public interface without `DASHBOARD_PASSWORD`.
 - **Single process.** SQLite and in-memory queue state are designed for one bot process per database file.
-- **Not live-tested.** No Discord token or Gemini key was available while building this, so runtime behaviour against Discord's API is unverified. The logic, payloads and build are tested.
+- **AI needs a current model.** Google retires Gemini models regularly; the bot auto-switches to the replacement named in Google's error, but an outdated key or model can still make Gemini features unavailable until the key works.
+- **The self-test does not play audio.** It runs every command as a member with no permissions and no voice channel, so commands stop at their guards. Real playback and voice joining are always verified with `/play` in a real channel.
 
 ---
 

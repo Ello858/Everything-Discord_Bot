@@ -59,7 +59,10 @@ export class ChatService {
       return { ok: false, text: 'The AI chatbot is not configured. An administrator needs to set `GEMINI_API_KEY`.', reason: 'no-key' };
     }
 
-    const question = input.content.replace(/<@!?\d+>/g, '').trim().slice(0, 2000);
+    const question = String(input.content ?? '')
+      .replace(/<@!?\d+>/g, '')
+      .trim()
+      .slice(0, 2000);
     if (!question) return { ok: false, text: 'Ask me something first.', reason: 'error' };
 
     if (!this.limiter.take(`${input.guildId}:${input.userId}`, settings.ai.rateLimitPerMinute, 60_000)) {

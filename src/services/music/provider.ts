@@ -116,27 +116,43 @@ export class MusicProvider {
     });
   }
 
+  /**
+   * Tool detection spawns two child processes, so the answer is cached briefly:
+   * /help asks for it on every use and must stay inside Discord's reply window.
+   */
+  private cachedTools: { at: number; result: { ok: boolean; missing: string[] } } | null = null;
+
   async checkTools(): Promise<{ ok: boolean; missing: string[] }> {
+    if (this.cachedTools && Date.now() - this.cachedTools.at < 60_000) return this.cachedTools.result;
+
+    const [hasYtdlp, hasFfmpeg] = await Promise.all([
+      this.hasTool(this.config.ytdlpPath, ['--version']),
+      this.hasTool(this.config.ffmpegPath, ['-version']),
+    ]);
     const missing: string[] = [];
-    const check = (bin: string, args: string[]) =>
-      new Promise<boolean>((resolve) => {
-        const child = spawn(bin, args, { stdio: 'ignore' });
-        const timer = setTimeout(() => {
-          child.kill('SIGKILL');
-          resolve(false);
-        }, 6000);
-        child.on('error', () => {
-          clearTimeout(timer);
-          resolve(false);
-        });
-        child.on('close', (code) => {
-          clearTimeout(timer);
-          resolve(code === 0);
-        });
+    if (!hasYtdlp) missing.push('yt-dlp');
+    if (!hasFfmpeg) missing.push('ffmpeg');
+    const result = { ok: missing.length === 0, missing };
+    this.cachedTools = { at: Date.now(), result };
+    return result;
+  }
+
+  private hasTool(bin: string, args: string[]): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const child = spawn(bin, args, { stdio: 'ignore' });
+      const timer = setTimeout(() => {
+        child.kill('SIGKILL');
+        resolve(false);
+      }, 6000);
+      child.on('error', () => {
+        clearTimeout(timer);
+        resolve(false);
       });
-    if (!(await check(this.config.ytdlpPath, ['--version']))) missing.push('yt-dlp');
-    if (!(await check(this.config.ffmpegPath, ['-version']))) missing.push('ffmpeg');
-    return { ok: missing.length === 0, missing };
+      child.on('close', (code) => {
+        clearTimeout(timer);
+        resolve(code === 0);
+      });
+    });
   }
 
   async search(query: string, limit = 10): Promise<TrackCandidate[]> {

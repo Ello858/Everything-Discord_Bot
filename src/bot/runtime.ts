@@ -23,6 +23,7 @@ import { MusicProvider } from '../services/music/provider.js';
 import { MusicAi } from '../services/music/ai.js';
 import { MusicManager } from '../services/music/manager.js';
 import { ALL_COMMANDS, commandJson } from '../commands/index.js';
+import { runSelfTest, type SelfTestReport } from '../services/self-test.service.js';
 import { registerEvents } from '../events/index.js';
 import { presenceFor } from './presence.js';
 
@@ -171,6 +172,11 @@ export class BotRuntime {
       uptimeMs: this.startedAt > 0 ? Date.now() - this.startedAt : 0,
       commands: ALL_COMMANDS.length,
     };
+  }
+
+  /** Dry-runs every slash command and writes one report file. */
+  async selfTest(): Promise<SelfTestReport> {
+    return runSelfTest(this.context);
   }
 
   async tools(): Promise<ToolStatus> {

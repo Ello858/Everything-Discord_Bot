@@ -7,6 +7,9 @@ export default defineCommand({
   data: new SlashCommandBuilder().setName('help').setDescription('List every command, permission and feature switch'),
   category: 'Utility',
   async execute(interaction, ctx) {
+    // Acknowledge first: probing yt-dlp/ffmpeg can take longer than Discord's
+    // three-second window, which otherwise expires the interaction.
+    await interaction.deferReply({ ephemeral: !interaction.inGuild() });
     const settings = interaction.inGuild() && interaction.guildId ? ctx.settings.get(interaction.guildId) : null;
     const tools = await ctx.provider.checkTools();
     const embed = helpEmbed({
@@ -16,6 +19,6 @@ export default defineCommand({
       musicTools: tools,
       botName: ctx.client.user.username,
     });
-    await interaction.reply({ embeds: [embed], ephemeral: !interaction.inGuild() });
+    await interaction.editReply({ embeds: [embed] });
   },
 });
