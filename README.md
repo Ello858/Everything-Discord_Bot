@@ -2,6 +2,8 @@
 
 **Made by [Ello858](https://github.com/Ello858).** Source-available — credit required, commercial use licensed at 7% of gross revenue. See [License](#license).
 
+**Version 0.0.0** · Node 22.12+ · Docker-ready · 24 slash commands
+
 An all-in-one Discord bot for servers that want serious moderation **and** fun community features, with every single feature independently switchable per server.
 
 > **Honest status:** this is a complete, working bot. It type-checks, builds, passes its tests, and it has been run against a live Discord server: slash commands register and answer, and real playback through yt-dlp + ffmpeg into a voice channel is confirmed working. AI features switch themselves off without a Gemini API key. Music playback needs `yt-dlp` and `ffmpeg` installed on the host (see [Setup](docs/SETUP.md)).
@@ -41,7 +43,7 @@ Discord-side features are configured from the `/settings` panel and stored in SQ
 
 ---
 
-## What is new in this build
+## What is new in v0.0.0
 
 | Change | Why it matters |
 | --- | --- |
@@ -189,7 +191,13 @@ src/
   events/                  message, interaction, member and voice listeners
   scripts/                 register commands, run migrations
 tests/                     logic, safety and payload validation tests
-docs/                      setup, deployment, commands, testing, troubleshooting
+docs/                      setup, cloud deployment, commands, testing, troubleshooting
+Dockerfile                 cloud image with ffmpeg + yt-dlp and a /app/data volume
+.dockerignore              keeps secrets, tests and local data out of the image
+docker-compose.yml         VPS deployment with a persistent volume
+Procfile, railway.json     Railway / Heroku-style process and health settings
+render.yaml                Render blueprint with env vars and a disk
+CHANGELOG.md               release notes
 ```
 
 ---
@@ -213,7 +221,7 @@ A manual checklist (counters, toggles, persistence, permissions, counter accurac
 - **Music requires host tools.** `yt-dlp` and `ffmpeg` must be installed and on `PATH` (or configured via `YTDLP_PATH`/`FFMPEG_PATH`). The bot streams audio from the source; it does not bypass DRM, and you are responsible for complying with the source's terms of service.
 - **Gemini is optional.** Without `GEMINI_API_KEY`, AI moderation, AI chat and AI music discovery switch themselves off. Traditional moderation, counting, custom words and music playback keep working.
 - **The dashboard is local by default.** It binds to 127.0.0.1 and refuses to expose credential editing on a public interface without `DASHBOARD_PASSWORD`.
-- **Single process.** SQLite and in-memory queue state are designed for one bot process per database file.
+- **Single process, single instance.** SQLite and in-memory queue state are designed for one bot process per database file — run exactly one replica. On a cloud host, mount a volume at `/app/data`, otherwise the database is recreated on every deploy.
 - **AI needs a current model.** Google retires Gemini models regularly; the bot auto-switches to the replacement named in Google's error, but an outdated key or model can still make Gemini features unavailable until the key works.
 - **The self-test does not play audio.** It runs every command as a member with no permissions and no voice channel, so commands stop at their guards. Real playback and voice joining are always verified with `/play` in a real channel.
 
@@ -223,7 +231,7 @@ A manual checklist (counters, toggles, persistence, permissions, counter accurac
 
 - [Setup and invite](docs/SETUP.md)
 - [Web dashboard](docs/DASHBOARD.md)
-- [Deployment](docs/DEPLOYMENT.md)
+- [Server deployment (systemd)](docs/DEPLOYMENT.md)
 - [Commands and permissions](docs/COMMANDS.md)
 - [Cloud deployment](docs/CLOUD.md)
 - [Changelog](CHANGELOG.md)
